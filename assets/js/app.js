@@ -1,3 +1,24 @@
+import {
+  insertParpadeo,
+  insertCeja,
+  insertBoca,
+  countParpadeoDay,
+  countCejaDay,
+  countBocaDay,
+  todayISO
+} from './api.js';
+
+// Exponer para que faceMesh.js (script normal) pueda usarlo
+window.api = {
+  insertParpadeo,
+  insertCeja,
+  insertBoca,
+  countParpadeoDay,
+  countCejaDay,
+  countBocaDay,
+  todayISO
+};
+
 const video = document.getElementById("video");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");

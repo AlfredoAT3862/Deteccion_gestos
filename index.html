@@ -25,6 +25,12 @@
     .footer-muted { opacity: .85; }
     #loadingOverlay { position: fixed; inset:0; background: rgba(255,255,255,.9); display:none; align-items:center; justify-content:center; z-index: 1050; }
     footer { background: linear-gradient(90deg, #2b5876, #4e4376); }
+
+    /* Suaves para tablas/paneles */
+    .table-sm td, .table-sm th { padding: .35rem .5rem; }
+    .card-dense .card-body { padding: .75rem 1rem; }
+    .stat { font-weight: 700; font-size: 1.4rem; }
+    .small-muted { font-size: .85rem; color: #6c757d; }
   </style>
 </head>
 <body>
@@ -65,7 +71,7 @@
         </section>
       </div>
 
-      <!-- Contadores -->
+      <!-- Contadores (en vivo) -->
       <div class="col-12 col-lg-4">
         <section aria-label="Contadores de eventos faciales" class="h-100">
           <div class="row g-3">
@@ -119,6 +125,248 @@
         </section>
       </div>
     </div>
+
+    <!-- ===== Resumen del día + Últimos 5 + Último estado + Totales + Rangos ===== -->
+    <section class="mt-5" aria-label="Datos almacenados en la Base de Datos">
+      <div class="card shadow-sm border-0 card-dense">
+        <div class="card-body">
+          <!-- Fila 1: Resumen por día -->
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+              <h2 class="h6 mb-0">Resumen del día en BD</h2>
+              <div class="input-group input-group-sm" style="width: 260px;">
+                <span class="input-group-text">Día</span>
+                <input type="date" class="form-control" id="dbDayPicker">
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mt-2">
+            <div class="col-12 col-md-4">
+              <div class="p-3 rounded border bg-white h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="small text-muted">Parpadeos (Cerrado)</div>
+                    <div class="h3 mb-0" id="dbEyesToday">0</div>
+                  </div>
+                  <span class="badge bg-primary-subtle text-primary-emphasis">BD</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="p-3 rounded border bg-white h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="small text-muted">Cejas (Alzadas)</div>
+                    <div class="h3 mb-0" id="dbBrowsToday">0</div>
+                  </div>
+                  <span class="badge bg-success-subtle text-success-emphasis">BD</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="p-3 rounded border bg-white h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                  <div>
+                    <div class="small text-muted">Boca (Abierta)</div>
+                    <div class="h3 mb-0" id="dbMouthToday">0</div>
+                  </div>
+                  <span class="badge bg-danger-subtle text-danger-emphasis">BD</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fila 2: Último estado + Totales acumulados -->
+          <div class="row g-3 mt-3">
+            <!-- Último estado -->
+            <div class="col-12 col-lg-6">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <h3 class="h6 mb-3">Último estado por tabla</h3>
+                  <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                      <div class="p-3 rounded border bg-white h-100">
+                        <div class="small-muted">Parpadeos</div>
+                        <div class="stat" id="lastEyesStatus">—</div>
+                        <div class="small-muted" id="lastEyesTime">—</div>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="p-3 rounded border bg-white h-100">
+                        <div class="small-muted">Cejas</div>
+                        <div class="stat" id="lastBrowsStatus">—</div>
+                        <div class="small-muted" id="lastBrowsTime">—</div>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="p-3 rounded border bg-white h-100">
+                        <div class="small-muted">Boca</div>
+                        <div class="stat" id="lastMouthStatus">—</div>
+                        <div class="small-muted" id="lastMouthTime">—</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="small text-muted mt-2">Se actualiza automáticamente cada 2 segundos.</div>
+                </div>
+              </div>
+            </div>
+            <!-- Totales acumulados -->
+            <div class="col-12 col-lg-6">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <h3 class="h6 mb-3">Totales acumulados (desde siempre)</h3>
+                  <div class="row g-3">
+                    <div class="col-12 col-md-4">
+                      <div class="p-3 rounded border bg-white h-100">
+                        <div class="small-muted">Parpadeos (Cerrado)</div>
+                        <div class="stat" id="totalEyes">0</div>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="p-3 rounded border bg-white h-100">
+                        <div class="small-muted">Cejas (Alzadas)</div>
+                        <div class="stat" id="totalBrows">0</div>
+                      </div>
+                    </div>
+                    <div class="col-12 col-md-4">
+                      <div class="p-3 rounded border bg-white h-100">
+                        <div class="small-muted">Boca (Abierta)</div>
+                        <div class="stat" id="totalMouth">0</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="small text-muted mt-2">Cálculo por suma de conteos diarios (SP de rango).</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fila 3: Últimos 5 (auto 2s) -->
+          <div class="row g-3 mt-3">
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h3 class="h6 mb-0">Últimos 5 — Parpadeos</h3>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead>
+                        <tr><th>#</th><th>Status</th><th>Fecha/Hora</th></tr>
+                      </thead>
+                      <tbody id="tblEyesRecent"><tr><td colspan="3" class="text-muted">Sin datos aún</td></tr></tbody>
+                    </table>
+                  </div>
+                  <div class="small text-muted mt-2">Se actualiza automáticamente cada 2 segundos.</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h3 class="h6 mb-0">Últimos 5 — Cejas</h3>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead>
+                        <tr><th>#</th><th>Status</th><th>Fecha/Hora</th></tr>
+                      </thead>
+                      <tbody id="tblBrowsRecent"><tr><td colspan="3" class="text-muted">Sin datos aún</td></tr></tbody>
+                    </table>
+                  </div>
+                  <div class="small text-muted mt-2">Se actualiza automáticamente cada 2 segundos.</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <h3 class="h6 mb-0">Últimos 5 — Boca</h3>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead>
+                        <tr><th>#</th><th>Status</th><th>Fecha/Hora</th></tr>
+                      </thead>
+                      <tbody id="tblMouthRecent"><tr><td colspan="3" class="text-muted">Sin datos aún</td></tr></tbody>
+                    </table>
+                  </div>
+                  <div class="small text-muted mt-2">Se actualiza automáticamente cada 2 segundos.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fila 4: Conteo por rango (agrupado por día) -->
+          <div class="row g-3 mt-4">
+            <div class="col-12">
+              <h3 class="h6">Conteo por rango (agrupado por día)</h3>
+              <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-3">
+                  <label class="form-label small">Desde</label>
+                  <input type="datetime-local" class="form-control" id="rangeFrom">
+                </div>
+                <div class="col-12 col-md-3">
+                  <label class="form-label small">Hasta</label>
+                  <input type="datetime-local" class="form-control" id="rangeTo">
+                </div>
+                <div class="col-12 col-md-6 small-muted">
+                  *El parámetro <strong>Hasta</strong> es exclusivo en los SP: se cuenta el intervalo [Desde, Hasta).
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <h4 class="h6">Parpadeos (Cerrado)</h4>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead><tr><th>Día</th><th>Total</th></tr></thead>
+                      <tbody id="tblRangeEyes"><tr><td colspan="2" class="text-muted">Selecciona un rango</td></tr></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <h4 class="h6">Cejas (Alzadas)</h4>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead><tr><th>Día</th><th>Total</th></tr></thead>
+                      <tbody id="tblRangeBrows"><tr><td colspan="2" class="text-muted">Selecciona un rango</td></tr></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <h4 class="h6">Boca (Abierta)</h4>
+                  <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                      <thead><tr><th>Día</th><th>Total</th></tr></thead>
+                      <tbody id="tblRangeMouth"><tr><td colspan="2" class="text-muted">Selecciona un rango</td></tr></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /rango -->
+        </div>
+      </div>
+    </section>
+    <!-- ===== /Resumen/últimos/último/totales/rangos ===== -->
+
   </main>
 
   <!-- FOOTER -->
@@ -199,6 +447,179 @@
 
   <!-- Archivos de tu proyecto -->
   <script src="assets/js/faceMesh.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
+  <script type="module" src="assets/js/api.js"></script>
+
+  <!-- Script para llenar toda la UI desde la BD (auto 2s) -->
+  <script type="module">
+    import {
+      countParpadeoDay, countCejaDay, countBocaDay,
+      recentParpadeo, recentCeja, recentBoca,
+      lastParpadeo, lastCeja, lastBoca,
+      countParpadeoRange, countCejaRange, countBocaRange,
+      todayISO
+    } from './assets/js/api.js';
+
+    // ---- refs ----
+    const elEyes   = document.getElementById('dbEyesToday');
+    const elBrows  = document.getElementById('dbBrowsToday');
+    const elMouth  = document.getElementById('dbMouthToday');
+
+    const elTotalEyes  = document.getElementById('totalEyes');
+    const elTotalBrows = document.getElementById('totalBrows');
+    const elTotalMouth = document.getElementById('totalMouth');
+
+    const elLastEyesStatus  = document.getElementById('lastEyesStatus');
+    const elLastBrowsStatus = document.getElementById('lastBrowsStatus');
+    const elLastMouthStatus = document.getElementById('lastMouthStatus');
+    const elLastEyesTime  = document.getElementById('lastEyesTime');
+    const elLastBrowsTime = document.getElementById('lastBrowsTime');
+    const elLastMouthTime = document.getElementById('lastMouthTime');
+
+    const tblEyes  = document.getElementById('tblEyesRecent');
+    const tblBrows = document.getElementById('tblBrowsRecent');
+    const tblMouth = document.getElementById('tblMouthRecent');
+
+    const tblRangeEyes  = document.getElementById('tblRangeEyes');
+    const tblRangeBrows = document.getElementById('tblRangeBrows');
+    const tblRangeMouth = document.getElementById('tblRangeMouth');
+
+    const dayInput  = document.getElementById('dbDayPicker');
+    const rangeFrom = document.getElementById('rangeFrom');
+    const rangeTo   = document.getElementById('rangeTo');
+
+    // ---- utils ----
+    function toLocal(dtStr) {
+      if (!dtStr) return '';
+      const d = new Date(dtStr.replace(' ', 'T'));
+      if (isNaN(d)) return dtStr;
+      return d.toLocaleString();
+    }
+    function pad(n){ return String(n).padStart(2,'0'); }
+    function nowISODate(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+    function toApiDT(v){ return v ? v.replace('T',' ') + ':00' : ''; }
+
+    function fillTableRecents(tbody, rows) {
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="text-muted">Sin datos</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r,i)=>`
+        <tr>
+          <td class="text-muted">${i+1}</td>
+          <td>${r.status}</td>
+          <td class="text-nowrap">${toLocal(r.occurred_at)}</td>
+        </tr>
+      `).join('');
+    }
+    function fillTableRange(tbody, rows) {
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2" class="text-muted">Sin datos</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r=>`
+        <tr><td>${r.dia}</td><td>${r.total}</td></tr>
+      `).join('');
+    }
+
+    // ---- loaders ----
+    async function loadDaySummary(day) {
+      const [eyes, brows, mouth] = await Promise.all([
+        countParpadeoDay('Cerrado', day),
+        countCejaDay('Alzadas', day),
+        countBocaDay('Abierta', day)
+      ]);
+      elEyes.textContent  = eyes[0]?.total  ?? 0;
+      elBrows.textContent = brows[0]?.total ?? 0;
+      elMouth.textContent = mouth[0]?.total ?? 0;
+    }
+
+    async function loadRecents() {
+      const [eyes, brows, mouth] = await Promise.all([
+        recentParpadeo(5),
+        recentCeja(5),
+        recentBoca(5)
+      ]);
+      fillTableRecents(tblEyes, eyes);
+      fillTableRecents(tblBrows, brows);
+      fillTableRecents(tblMouth, mouth);
+    }
+
+    async function loadLasts() {
+      const [le, lb, lm] = await Promise.all([ lastParpadeo(), lastCeja(), lastBoca() ]);
+      const E = le?.[0]; const B = lb?.[0]; const M = lm?.[0];
+      elLastEyesStatus.textContent  = E?.status ?? '—';
+      elLastBrowsStatus.textContent = B?.status ?? '—';
+      elLastMouthStatus.textContent = M?.status ?? '—';
+      elLastEyesTime.textContent  = E?.occurred_at ? toLocal(E.occurred_at) : '—';
+      elLastBrowsTime.textContent = B?.occurred_at ? toLocal(B.occurred_at) : '—';
+      elLastMouthTime.textContent = M?.occurred_at ? toLocal(M.occurred_at) : '—';
+    }
+
+    async function loadTotals() {
+      const from = '1970-01-01 00:00:00';
+      const to   = '2100-01-01 00:00:00';
+      const [eyes, brows, mouth] = await Promise.all([
+        countParpadeoRange('Cerrado', from, to),
+        countCejaRange('Alzadas', from, to),
+        countBocaRange('Abierta', from, to)
+      ]);
+      const sum = arr => (arr||[]).reduce((a,b)=>a + (Number(b.total)||0), 0);
+      elTotalEyes.textContent  = sum(eyes);
+      elTotalBrows.textContent = sum(brows);
+      elTotalMouth.textContent = sum(mouth);
+    }
+
+    async function loadRangeTables() {
+      const f = toApiDT(rangeFrom.value);
+      const t = toApiDT(rangeTo.value);
+      if (!f || !t) {
+        tblRangeEyes.innerHTML  = '<tr><td colspan="2" class="text-muted">Selecciona un rango</td></tr>';
+        tblRangeBrows.innerHTML = '<tr><td colspan="2" class="text-muted">Selecciona un rango</td></tr>';
+        tblRangeMouth.innerHTML = '<tr><td colspan="2" class="text-muted">Selecciona un rango</td></tr>';
+        return;
+      }
+      const [eyes, brows, mouth] = await Promise.all([
+        countParpadeoRange('Cerrado', f, t),
+        countCejaRange('Alzadas', f, t),
+        countBocaRange('Abierta', f, t)
+      ]);
+      fillTableRange(tblRangeEyes, eyes);
+      fillTableRange(tblRangeBrows, brows);
+      fillTableRange(tblRangeMouth, mouth);
+    }
+
+    // ---- init & auto-refresh ----
+    dayInput.value = todayISO();
+    const today = nowISODate();
+    rangeFrom.value = `${today}T00:00`;
+    rangeTo.value   = `${today}T23:59`;
+
+    async function refreshAll() {
+      try {
+        await Promise.all([
+          loadDaySummary(dayInput.value),
+          loadRecents(),
+          loadLasts(),
+          loadTotals(),
+          loadRangeTables()
+        ]);
+      } catch (e) {
+        // Silenciar para no saturar consola si hay timeouts intermitentes
+      }
+    }
+
+    // Carga inicial
+    refreshAll();
+
+    // Cambios manuales del usuario
+    dayInput.addEventListener('change', refreshAll);
+    rangeFrom.addEventListener('change', refreshAll);
+    rangeTo.addEventListener('change', refreshAll);
+
+    // Auto-actualización GLOBAL cada 2 segundos
+    setInterval(refreshAll, 2000);
+  </script>
+
 </body>
 </html>

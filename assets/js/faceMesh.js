@@ -1,3 +1,5 @@
+// faceMesh.js
+
 // Contadores
 let eyeCount = 0, mouthCount = 0, browCount = 0;
 
@@ -24,26 +26,49 @@ function distance(a, b) {
 function detectMovements(landmarks) {
   // --- Parpadeo ---
   const rightEyeDist = distance(landmarks[159], landmarks[145]);
-  const leftEyeDist = distance(landmarks[386], landmarks[374]);
-  const eyesClosed = rightEyeDist < 0.012 && leftEyeDist < 0.012;
+  const leftEyeDist  = distance(landmarks[386], landmarks[374]);
+  const eyesClosed   = rightEyeDist < 0.012 && leftEyeDist < 0.012;
 
   if (!prevEyesClosed && eyesClosed) {
     eyeCount++;
+
+    // Guardar en BD: parpadeo (ojos "Cerrado")
+    if (window.api?.insertParpadeo) {
+      window.api.insertParpadeo({
+        status: 'Cerrado',         // ENUM exacto
+        source: 'web-client',
+        note: 'blink'
+        // occurred_at: 'YYYY-MM-DD HH:MM:SS' // opcional
+      }).catch(console.error);
+    }
+
     browCooldown = browCooldownFrames; // iniciar cooldown cejas
   }
   prevEyesClosed = eyesClosed;
 
   // --- Boca ---
-  const mouthDist = distance(landmarks[13], landmarks[14]);
-  const mouthOpen = mouthDist > 0.03;
-  if (!prevMouthOpen && mouthOpen) mouthCount++;
+  const mouthDist  = distance(landmarks[13], landmarks[14]);
+  const mouthOpen  = mouthDist > 0.03;
+
+  if (!prevMouthOpen && mouthOpen) {
+    mouthCount++;
+
+    // Guardar en BD: boca "Abierta"
+    if (window.api?.insertBoca) {
+      window.api.insertBoca({
+        status: 'Abierta',         // ENUM exacto
+        source: 'web-client',
+        note: 'mouth open'
+      }).catch(console.error);
+    }
+  }
   prevMouthOpen = mouthOpen;
 
   // --- Cejas ---
   const faceHeight = distance(landmarks[10], landmarks[152]);
-  const browRight = Math.abs(landmarks[65].y - landmarks[159].y) / faceHeight;
-  const browLeft  = Math.abs(landmarks[295].y - landmarks[386].y) / faceHeight;
-  const browAvg = (browRight + browLeft) / 2;
+  const browRight  = Math.abs(landmarks[65].y  - landmarks[159].y) / faceHeight;
+  const browLeft   = Math.abs(landmarks[295].y - landmarks[386].y) / faceHeight;
+  const browAvg    = (browRight + browLeft) / 2;
 
   // Inicializar línea base
   if (browBaseline === null) {
@@ -60,6 +85,15 @@ function detectMovements(landmarks) {
       browStableFrames++;
       if (browStableFrames === browMinFrames) {
         browCount++;
+
+        // Guardar en BD: cejas "Alzadas"
+        if (window.api?.insertCeja) {
+          window.api.insertCeja({
+            status: 'Alzadas',      // ENUM exacto
+            source: 'web-client',
+            note: 'brow raise'
+          }).catch(console.error);
+        }
       }
     } else {
       browStableFrames = 0;
@@ -74,7 +108,10 @@ function detectMovements(landmarks) {
   prevBrowsRaised = browsRaised;
 
   // --- Actualizar en DOM ---
-  document.getElementById("eyeCount").innerText = eyeCount;
+  document.getElementById("eyeCount").innerText  = eyeCount;
   document.getElementById("mouthCount").innerText = mouthCount;
-  document.getElementById("browCount").innerText = browCount;
+  document.getElementById("browCount").innerText  = browCount;
 }
+
+// Exponer detectMovements en global (por si lo necesitas desde otros scripts)
+window.detectMovements = detectMovements;
